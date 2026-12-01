@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Data Ingestion{% endblock %}
+{% block header %}Data Ingestion{% endblock %}
+{% block subheader %}Import, schema validation, and sequence integrity check{% endblock %}
+
+{% block content %}
+<section class="research-hero">
+  <div class="hero-copy">
+    <div class="hero-kicker">DATA INGESTION · VALIDASI OTOMATIS</div>
+    <h2 class="hero-title">Mulai dari data yang terkurasi.</h2>
+    <p class="hero-description">Muat dataset sekuens dalam format UCI, lalu validasi struktur dan label sebelum digunakan pada pipeline.</p>
+  </div>
+  <div class="hero-sequence">
+    <div class="sequence-head"><span>EXPECTED SCHEMA</span><span>3 COLUMNS</span></div>
+    <div class="seq-mono text-light">class&nbsp;&nbsp; id&nbsp;&nbsp; sequence</div>
+    <div class="sequence-head mt-3 mb-0"><span>EI · IE · N</span><span>60 NT</span></div>
+  </div>
+</section>
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card-mod">
+      <h5><i data-lucide="file-up"></i> Sumber data</h5>
+      <p class="text-muted small mb-3">Format didukung: <code>.data</code>, <code>.csv</code>, <code>.txt</code> · Struktur baris: <code>class,id,sequence</code></p>
+      <form id="uploadForm" enctype="multipart/form-data">
+        <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="Pilih atau seret file dataset">
+          <i data-lucide="cloud-upload"></i>
+          <p class="mb-1 mt-3"><b>Tarik file dataset ke area ini</b></p>
+          <p class="text-muted small mb-0">atau klik untuk memilih · Maksimum unggahan 10 MB</p>
+          <p class="text-muted small mt-2 mb-0" id="fileName">Belum ada file dipilih</p>
+          <input type="file" id="fileInput" name="file" accept=".data,.csv,.txt" hidden>
+        </div>
+        <button type="submit" class="btn btn-brand w-100 mt-3" id="uploadBtn" disabled><i data-lucide="shield-check"></i> Unggah & validasi</button>
+      </form>
+      <div id="uploadResult" class="mt-3" aria-live="polite"></div>
+    </div>
+    <div class="card-mod mt-3">
+      <h5><i data-lucide="list-checks"></i> Yang akan diperiksa</h5>
+      <div class="metric-strip"><span>Format file</span><b>DATA · CSV · TXT</b></div>
+      <div class="metric-strip"><span>Label kelas</span><b>EI · IE · N</b></div>
+      <div class="metric-strip"><span>Panjang sekuens</span><b>60 nukleotida</b></div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card-mod mb-3">
+      <h5><i data-lucide="book-open"></i> Sumber referensi</h5>
+      <p class="text-muted small">Dataset splice-junction molecular biology dari UCI Machine Learning Repository.</p>
+      <a href="https://archive.ics.uci.edu/dataset/69/molecular-biology-splice-junction-gene-sequences" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary w-100">Buka UCI dataset #69 <i data-lucide="external-link" class="ms-1" style="width:13px;height:13px"></i></a>
+    </div>
+    <div class="card-mod">
+      <h5><i data-lucide="database"></i> Dataset aktif</h5>
+      {% if stats %}
+        {% if meta %}<p class="small text-muted mb-3"><span class="status-dot me-2"></span><b>{{ meta.original_filename }}</b><br><span class="ms-4">{{ meta.uploaded_at }}</span></p>{% endif %}
+        <div class="metric-strip"><span>Total sampel</span><b>{{ stats.n_samples }}</b></div>
+        <div class="metric-strip"><span>Fitur sekuens</span><b>60 nt</b></div>
+        <div class="metric-strip"><span>Distribusi kelas</span><b>{{ stats.class_distribution }}</b></div>
+        <div class="metric-strip"><span>Nukleotida unik</span><b class="seq-mono">{{ stats.unique_nucleotides|join(', ') }}</b></div>
+      {% else %}
+      <div class="empty-state py-4"><span class="empty-icon"><i data-lucide="database"></i></span><h2>Belum ada dataset</h2><p>Dataset yang berhasil diimpor akan diringkas di sini.</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/upload.js') }}"></script>{% endblock %}

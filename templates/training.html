@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Training Console{% endblock %}
+{% block header %}Training Console{% endblock %}
+{% block subheader %}Configure Random Forest and execute the anti-leakage experiment{% endblock %}
+
+{% block content %}
+{% if not has_dataset %}
+<div class="research-hero">
+  <div class="hero-copy">
+    <div class="hero-kicker">MODEL DEVELOPMENT · RANDOM FOREST</div>
+    <h2 class="hero-title">Siapkan model dari data yang tepat.</h2>
+    <p class="hero-description">Training menggunakan sekuens yang telah diproses dengan split berkelompok untuk membantu mencegah kebocoran data.</p>
+  </div>
+  <div class="hero-sequence">
+    <div class="sequence-head"><span>TRAINING STATUS</span><span>DATA REQUIRED</span></div>
+    <div class="seq-mono text-light">DATA → FEATURES → FOREST</div>
+  </div>
+</div>
+<div class="alert-info-mod">Dataset belum tersedia. <a href="/upload">Impor dataset</a> terlebih dahulu, lalu kembali ke halaman ini.</div>
+{% else %}
+<section class="research-hero">
+  <div class="hero-copy">
+    <div class="hero-kicker">MODEL DEVELOPMENT · RANDOM FOREST</div>
+    <h2 class="hero-title">Latih model dengan jejak yang terukur.</h2>
+    <p class="hero-description">Setiap training disimpan sebagai run baru di Experiment Tracker. Beri nama berbeda per percobaan agar mudah dibandingkan.</p>
+  </div>
+  <div class="hero-sequence">
+    <div class="sequence-head"><span>VALIDATION DESIGN</span><span>ANTI-LEAKAGE</span></div>
+    <div class="seq-mono text-light">STRATIFIED GROUP · 80:20</div>
+    <div class="sequence-head mt-3 mb-0"><span>CV</span><span>5 FOLD</span></div>
+    <div class="sequence-row mt-2">
+      <a href="/experiments" class="badge-class badge-EI" style="text-decoration:none">
+        <i data-lucide="layers" style="width:11px;height:11px;vertical-align:middle"></i>
+        LIHAT SEMUA RUN
+      </a>
+    </div>
+  </div>
+</section>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card-mod">
+      <div class="d-flex justify-content-between align-items-start gap-3">
+        <div>
+          <h5><i data-lucide="sliders-horizontal"></i> Konfigurasi hyperparameter</h5>
+          <p class="small text-muted mb-3">Nilai dikirim sebagai konfigurasi estimator Random Forest.</p>
+        </div>
+        <span class="badge-class badge-EI">RF CLASSIFIER</span>
+      </div>
+      <form id="trainForm" class="row g-3">
+        <div class="col-12">
+          <label class="form-label small fw-semibold" for="param-experiment_name">
+            <i data-lucide="tag" style="width:12px;height:12px;vertical-align:middle"></i>
+            Nama percobaan
+          </label>
+          <input class="form-control" id="param-experiment_name" name="experiment_name"
+                 value="{{ suggested_name }}" placeholder="cth: baseline, n=100, class_weight=None">
+          <div class="form-text">Wajib unik per run — akan tampil di Experiment Tracker &amp; dropdown Prediction.</div>
+        </div>
+
+        {% for key, val in params.items() %}
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold" for="param-{{ key }}">{{ key }}</label>
+          <input class="form-control" id="param-{{ key }}" name="{{ key }}" value="{{ val if val is not none else 'None' }}">
+          <div class="form-text">{{ param_help.get(key, '') }}</div>
+        </div>
+        {% endfor %}
+
+        <div class="col-12">
+          <button type="submit" class="btn btn-brand w-100" id="trainBtn">
+            <i data-lucide="play"></i> Jalankan training
+          </button>
+        </div>
+      </form>
+      <div id="trainStatus" class="mt-3" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card-mod mb-3">
+      <h5><i data-lucide="workflow"></i> Rancangan eksperimen</h5>
+      <div class="metric-strip"><span>Pembagian data</span><b>80 : 20</b></div>
+      <div class="metric-strip"><span>Validasi silang</span><b>5-fold</b></div>
+      <div class="metric-strip"><span>Strategi</span><b>Stratified groups</b></div>
+      <div class="metric-strip"><span>Group key</span><b>Sequence</b></div>
+    </div>
+    <div class="card-mod">
+      <h5><i data-lucide="clock-3"></i> Training terakhir</h5>
+      {% if config %}
+      <div class="metric-strip"><span>Durasi</span><b>{{ config.training_time_s }} s</b></div>
+      <p class="small text-muted mt-3 mb-2">Parameter yang tersimpan:</p>
+      <pre class="seq-mono p-3 rounded mb-0" style="font-size:10px">{{ config.rf_params | tojson(indent=2) }}</pre>
+      {% else %}
+      <div class="empty-state py-4">
+        <span class="empty-icon"><i data-lucide="hourglass"></i></span>
+        <h2>Belum ada eksperimen</h2>
+        <p>Konfigurasi dan waktu training terakhir akan tampil setelah model selesai dilatih.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if has_dataset %}
+<script src="{{ url_for('static', filename='js/training.js') }}"></script>
+{% endif %}
+{% endblock %}

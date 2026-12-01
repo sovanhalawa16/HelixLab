@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Command View{% endblock %}
+{% block header %}Command View{% endblock %}
+{% block subheader %}Live overview · dataset · model · inference pipeline{% endblock %}
+
+{% block content %}
+{% if not stats %}
+<section class="research-hero">
+  <div class="hero-copy">
+    <div class="hero-kicker">MOLECULAR SYSTEM / UCI #69</div>
+      <h2 class="hero-title">Sinyal splice. Dibaca sebagai data.</h2>
+      <p class="hero-description">Satu ruang kerja untuk ingest sekuens, membangun matriks fitur, melatih Random Forest, dan memverifikasi hasil inferensi.</p>
+      <a class="hero-link" href="/upload">Inisialisasi data lab <i data-lucide="arrow-up-right"></i></a>
+  </div>
+  <div class="hero-sequence" aria-label="Ilustrasi pasangan nukleotida">
+    <div class="sequence-head"><span>SEQUENCE WINDOW</span><span>60 NT</span></div>
+    <div class="sequence-row">
+      {% for pair in [('A','T'),('C','G'),('G','C'),('T','A'),('A','T'),('G','C'),('C','G'),('T','A'),('G','C'),('A','T'),('C','G'),('T','A')] %}
+      <span class="sequence-pair"><b>{{ pair[0] }}</b><i></i><b>{{ pair[1] }}</b></span>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+<div class="card-mod empty-state">
+  <span class="empty-icon"><i data-lucide="database"></i></span>
+  <h2>Ruang riset siap digunakan</h2>
+  <p>Belum ada data sekuens di workspace. Impor <code>splice.data</code> untuk membuka eksplorasi dataset, pelatihan, dan evaluasi model.</p>
+  <a href="/upload" class="btn btn-brand"><i data-lucide="cloud-upload"></i> Impor dataset</a>
+</div>
+{% else %}
+<section class="research-hero">
+  <div class="hero-copy">
+    <div class="hero-kicker">MOLECULAR BIOLOGY · UCI DATASET #69</div>
+    <h2 class="hero-title">Dari sekuens ke sinyal biologis.</h2>
+    <p class="hero-description">Pantau dataset splice junction primata dan performa model klasifikasi dari satu ruang analisis.</p>
+    <a class="hero-link" href="/dataset">Jelajahi sekuens <i data-lucide="arrow-up-right"></i></a>
+  </div>
+  <div class="hero-sequence" aria-label="Ilustrasi pasangan nukleotida">
+    <div class="sequence-head"><span>SEQUENCE WINDOW</span><span>60 NT</span></div>
+    <div class="sequence-row">
+      {% for pair in [('A','T'),('C','G'),('G','C'),('T','A'),('A','T'),('G','C'),('C','G'),('T','A'),('G','C'),('A','T'),('C','G'),('T','A')] %}
+      <span class="sequence-pair"><b>{{ pair[0] }}</b><i></i><b>{{ pair[1] }}</b></span>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<div class="section-heading">
+  <div><h2>Snapshot dataset</h2><p>Ringkasan data yang sedang aktif di workspace.</p></div>
+  <span class="section-meta">DATASET · SPLICE JUNCTION</span>
+</div>
+<div class="row g-3 mb-1">
+  <div class="col-6 col-xl-3"><div class="stat-card"><div><div class="stat-label">Total sampel</div><div class="stat-value">{{ stats.n_samples }}</div><div class="stat-note">baris sekuens tervalidasi</div></div><div class="stat-icon"><i data-lucide="database"></i></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card"><div><div class="stat-label">Panjang fitur</div><div class="stat-value">60<small class="ms-1 fs-6">nt</small></div><div class="stat-note">window nukleotida per sekuens</div></div><div class="stat-icon"><i data-lucide="binary"></i></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card"><div><div class="stat-label">Kelas biologis</div><div class="stat-value">{{ stats.n_classes }}</div><div class="stat-note">label splice junction</div></div><div class="stat-icon"><i data-lucide="tags"></i></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card"><div><div class="stat-label">Prediksi tersimpan</div><div class="stat-value">{{ db_stats.total }}</div><div class="stat-note">hasil inferensi lokal</div></div><div class="stat-icon"><i data-lucide="scan-line"></i></div></div></div>
+</div>
+
+<div class="section-heading">
+  <div><h2>Komposisi & performa</h2><p>Komposisi label dan ringkasan evaluasi model.</p></div>
+  <span class="section-meta">ANALYTICS</span>
+</div>
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card-mod h-100">
+      <h5><i data-lucide="chart-pie"></i> Distribusi kelas</h5>
+      <div id="classChartData" data-labels='{{ stats.class_distribution.keys()|list|tojson }}' data-values='{{ stats.class_distribution.values()|list|tojson }}'></div>
+      <div class="chart-wrap">
+        <canvas id="classChart" height="210" aria-label="Grafik distribusi label kelas"></canvas>
+        <div class="chart-center-label">{{ stats.n_samples }}<span>sekuens</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card-mod h-100">
+      <h5><i data-lucide="activity"></i> Performa model</h5>
+      {% if metrics %}
+      <div class="row g-3 mb-3">
+        <div class="col-sm-6"><div class="stat-label">Accuracy</div><div class="stat-value">{{ "%.2f"|format(metrics.accuracy * 100) }}<small class="fs-6">%</small></div></div>
+        <div class="col-sm-6"><div class="stat-label">Macro F1</div><div class="stat-value">{{ "%.2f"|format(metrics.f1_macro * 100) }}<small class="fs-6">%</small></div></div>
+      </div>
+      <div class="metric-strip"><span>Partisi train</span><b>{{ metrics.split.n_train }} sampel</b></div>
+      <div class="metric-strip"><span>Partisi test</span><b>{{ metrics.split.n_test }} sampel</b></div>
+      <a href="/evaluation" class="btn btn-brand mt-3"><i data-lucide="arrow-up-right"></i> Buka hasil evaluasi</a>
+      {% else %}
+      <div class="empty-state py-4">
+        <span class="empty-icon"><i data-lucide="cpu"></i></span>
+        <h2>Model belum dilatih</h2>
+        <p>Dataset telah tersedia. Jalankan training untuk menghasilkan metrik evaluasi.</p>
+        <a href="/training" class="btn btn-brand"><i data-lucide="play"></i> Siapkan training</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+<div class="pipeline-list">
+  <div class="pipeline-step"><span class="pipeline-index">01 / INPUT</span><b>Dataset sekuens</b><small>{{ stats.n_samples }} sampel terdeteksi</small></div>
+  <div class="pipeline-step"><span class="pipeline-index">02 / PREP</span><b>One-hot encoding</b><small>60 posisi nukleotida</small></div>
+  <div class="pipeline-step"><span class="pipeline-index">03 / MODEL</span><b>Random Forest</b><small>{% if metrics %}Model telah dilatih{% else %}Menunggu training{% endif %}</small></div>
+  <div class="pipeline-step"><span class="pipeline-index">04 / OUTPUT</span><b>Interpretasi hasil</b><small>Kelas EI · IE · N</small></div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if stats %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endif %}
+{% endblock %}

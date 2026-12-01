@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Inference Log{% endblock %}
+{% block header %}Inference Log{% endblock %}
+{% block subheader %}{{ rows|length }} saved experiments · timestamps synchronized to WIB{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <div class="text-muted small">
+    <i data-lucide="clock" style="width:14px;height:14px;vertical-align:middle"></i>
+    Semua waktu dalam <b>WIB (UTC+7)</b>
+  </div>
+  <div class="d-flex gap-2">
+    {% if rows %}
+    <a href="/api/history/download" class="btn btn-outline-secondary">
+      <i data-lucide="download" style="width:14px;height:14px;vertical-align:middle"></i>
+      Unduh CSV
+    </a>
+    <button class="btn btn-outline-danger" id="deleteAllBtn">
+      <i data-lucide="trash-2" style="width:14px;height:14px;vertical-align:middle"></i>
+      Hapus Semua Testing
+    </button>
+    {% endif %}
+  </div>
+</div>
+
+{% if stats and stats.total > 0 %}
+<div class="row g-3 mb-3">
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">Total Prediksi</div>
+        <div class="stat-value">{{ stats.total }}</div>
+      </div>
+      <div class="stat-icon"><i data-lucide="history"></i></div>
+    </div>
+  </div>
+  {% for cls in class_labels %}
+  <div class="col-md-4 col-lg-2">
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">{{ cls }}</div>
+        <div class="stat-value">{{ stats.by_class.get(cls, 0) }}</div>
+      </div>
+      <div class="stat-icon"><i data-lucide="tag"></i></div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="card-mod">
+  {% if rows %}
+  <div class="table-responsive">
+    <table class="table table-mod">
+      <thead>
+        <tr>
+          <th>Waktu</th>
+          <th>Window (60 nt)</th>
+          <th>Hasil</th>
+          <th>Confidence</th>
+          <th style="width:60px">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for r in rows %}
+        <tr data-id="{{ r.id }}">
+          <td class="small">{{ r.timestamp }}</td>
+          <td class="seq-mono">{{ r.window }}</td>
+          <td><span class="badge-class badge-{{ r.prediction }}">{{ r.prediction }}</span></td>
+          <td>{{ "%.2f"|format(r.confidence*100) }}%</td>
+          <td>
+            <button class="btn btn-sm btn-outline-danger delete-one-btn"
+                    data-id="{{ r.id }}" title="Hapus baris ini">
+              <i data-lucide="trash" style="width:14px;height:14px"></i>
+            </button>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-muted mb-0">Belum ada prediksi. Coba halaman <a href="/prediction">Prediction</a>.</p>
+  {% endif %}
+</div>
+
+{% if rows %}
+<div id="deleteModal" class="modal-overlay" style="display:none">
+  <div class="modal-box">
+    <div class="modal-icon">
+      <i data-lucide="alert-triangle" style="width:32px;height:32px;color:#ef4444"></i>
+    </div>
+    <h5 class="mt-2 mb-1">Hapus Semua Riwayat?</h5>
+    <p class="text-muted small mb-3">
+      Tindakan ini akan menghapus <b>{{ stats.total }} baris</b> riwayat prediksi secara permanen.
+      Data yang sudah dihapus <b>tidak bisa dikembalikan</b>.
+    </p>
+    <p class="small text-muted mb-2">
+      Ketik <code>HAPUS</code> untuk konfirmasi:
+    </p>
+    <input type="text" id="confirmInput" class="form-control text-center"
+           placeholder="Ketik HAPUS" autocomplete="off">
+    <div class="d-flex gap-2 mt-3">
+      <button class="btn btn-outline-secondary flex-fill" id="cancelDeleteBtn">Batal</button>
+      <button class="btn btn-danger flex-fill" id="confirmDeleteBtn" disabled>Hapus Permanen</button>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Feature Matrix{% endblock %}
+{% block header %}Feature Matrix{% endblock %}
+{% block subheader %}Positional encoding and 300-dimensional sequence representation{% endblock %}
+
+{% block content %}
+<section class="research-hero">
+  <div class="hero-copy"><div class="hero-kicker">FEATURE ENGINEERING · POSITIONAL ENCODING</div><h2 class="hero-title">Setiap posisi menjadi sinyal model.</h2><p class="hero-description">Sekuens DNA diubah menjadi representasi numerik per nukleotida, tanpa memasukkan identifier sebagai fitur prediktif.</p></div>
+  <div class="hero-sequence"><div class="sequence-head"><span>ONE-HOT VECTOR</span><span>{{ encoding.total_features }} FEATURES</span></div><div class="seq-mono text-light">A C G T OTHER<br>1 0 0 0 0 &nbsp;·&nbsp; 0 1 0 0 0<br>0 0 1 0 0 &nbsp;·&nbsp; ...</div></div>
+</section>
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card-mod h-100">
+      <h5><i data-lucide="binary"></i> Spesifikasi encoding</h5>
+      <div class="metric-strip"><span>Panjang sekuens</span><b>{{ encoding.seq_length }} nt</b></div>
+      <div class="metric-strip"><span>Alfabet</span><b class="seq-mono">{{ encoding.alphabet|join(' · ') }}</b></div>
+      <div class="metric-strip"><span>Fitur tiap posisi</span><b>{{ encoding.features_per_pos }}</b></div>
+      <div class="metric-strip"><span>Total fitur one-hot</span><b>{{ encoding.total_features }}</b></div>
+      <div class="sequence-ruler mt-3">01 ─── 10 ─── 20 ─── 30 ─── 40 ─── 50 ─── 60</div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card-mod h-100">
+      <h5><i data-lucide="shield-check"></i> Simbol ambigu</h5>
+      <p class="text-muted small">{{ encoding.ambiguous_handling }}</p>
+      {% if stats %}<div class="alert-info-mod mt-3">Alfabet yang ditemukan pada dataset:<br><code>{{ stats.unique_nucleotides|join(', ') }}</code></div>{% endif %}
+      <div class="mt-3"><span class="badge-class badge-EI">A · C · G · T</span> <span class="text-muted small">basa kanonis</span></div>
+      <div class="mt-2"><span class="badge-class badge-IE">OTHER</span> <span class="text-muted small">simbol non-ACGT</span></div>
+    </div>
+  </div>
+</div>
+<div class="section-heading"><div><h2>Alur transformasi</h2><p>Urutan persiapan data yang digunakan oleh pipeline.</p></div><span class="section-meta">PREPROCESSING PIPELINE</span></div>
+<div class="card-mod">
+  <div class="pipeline-list mt-0">
+    <div class="pipeline-step"><span class="pipeline-index">01 / PARSE</span><b>Baca dataset</b><small><code>class, id, sequence</code></small></div>
+    <div class="pipeline-step"><span class="pipeline-index">02 / CLEAN</span><b>Normalisasi</b><small>Uppercase dan hapus whitespace</small></div>
+    <div class="pipeline-step"><span class="pipeline-index">03 / ENCODE</span><b>One-hot per posisi</b><small>60 × 5 = 300 fitur</small></div>
+    <div class="pipeline-step"><span class="pipeline-index">04 / SPLIT</span><b>Stratified groups</b><small>5-fold · grup berdasarkan sekuens</small></div>
+  </div>
+  <p class="text-muted small mt-3 mb-0">Identifier <code>id</code> tidak digunakan sebagai fitur. Transformasi dijalankan dalam <code>sklearn.pipeline.Pipeline</code> untuk menjaga konsistensi saat training dan prediksi.</p>
+</div>
+{% endblock %}

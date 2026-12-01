@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Model Telemetry{% endblock %}
+{% block header %}Model Telemetry{% endblock %}
+{% block subheader %}Held-out test analysis · confusion matrix · cross-validation{% endblock %}
+
+{% block content %}
+{% if not metrics %}
+<div class="research-hero"><div class="hero-copy"><div class="hero-kicker">MODEL VALIDATION · GENERALIZATION</div><h2 class="hero-title">Ukur kualitas prediksi, bukan sekadar tebakan.</h2><p class="hero-description">Evaluasi menampilkan performa agregat, metrik per kelas, dan pola kesalahan klasifikasi.</p></div><div class="hero-sequence"><div class="sequence-head"><span>VALIDATION</span><span>WAITING FOR MODEL</span></div><div class="seq-mono text-light">TRAIN → TEST → REVIEW</div></div></div>
+<div class="alert-info-mod">Model belum dilatih. <a href="/training">Buka pelatihan model</a> untuk menghasilkan metrik evaluasi.</div>
+{% else %}
+<div class="research-hero">
+  <div class="hero-copy"><div class="hero-kicker">MODEL VALIDATION · GENERALIZATION</div><h2 class="hero-title">Baca performa di luar data latih.</h2><p class="hero-description">Metrik berikut dihitung pada partisi uji. Periksa keseimbangan antar kelas sebelum menafsirkan hasil biologis.</p></div>
+  <div class="hero-sequence"><div class="sequence-head"><span>EVALUATION SPLIT</span><span>{{ metrics.split.strategy }}</span></div><div class="seq-mono text-light">{{ metrics.split.n_train }} TRAIN&nbsp; / &nbsp;{{ metrics.split.n_test }} TEST</div></div>
+</div>
+<div class="section-heading"><div><h2>Metrik agregat</h2><p>Macro average memberi bobot setara pada setiap kelas.</p></div><span class="section-meta">HELD-OUT TEST SET</span></div>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl-3"><div class="stat-card"><div><div class="stat-label">Accuracy</div><div class="stat-value">{{ "%.2f"|format(metrics.accuracy*100) }}<small class="fs-6">%</small></div></div><div class="stat-icon"><i data-lucide="target"></i></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card"><div><div class="stat-label">Precision · macro</div><div class="stat-value">{{ "%.2f"|format(metrics.precision_macro*100) }}<small class="fs-6">%</small></div></div><div class="stat-icon"><i data-lucide="crosshair"></i></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card"><div><div class="stat-label">Recall · macro</div><div class="stat-value">{{ "%.2f"|format(metrics.recall_macro*100) }}<small class="fs-6">%</small></div></div><div class="stat-icon"><i data-lucide="scan-search"></i></div></div></div>
+  <div class="col-6 col-xl-3"><div class="stat-card"><div><div class="stat-label">F1 · macro</div><div class="stat-value">{{ "%.2f"|format(metrics.f1_macro*100) }}<small class="fs-6">%</small></div></div><div class="stat-icon"><i data-lucide="chart-no-axes-combined"></i></div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card-mod h-100"><h5><i data-lucide="grid-2x2"></i> Confusion matrix</h5><p class="text-muted small">Jumlah observasi per label aktual dan prediksi.</p><div id="cmChartData" data-cm='{{ metrics.confusion_matrix|tojson }}' data-labels='{{ metrics.labels|tojson }}'></div><div class="chart-wrap"><canvas id="cmChart" height="250" aria-label="Grafik confusion matrix"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="card-mod h-100"><h5><i data-lucide="chart-column"></i> Performa per kelas</h5><div class="table-responsive"><table class="table table-mod"><thead><tr><th>Kelas</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead><tbody>{% for cls, m in metrics.per_class.items() %}<tr><td><span class="badge-class badge-{{ cls }}">{{ cls }}</span></td><td class="seq-mono">{{ "%.3f"|format(m.precision) }}</td><td class="seq-mono">{{ "%.3f"|format(m.recall) }}</td><td class="seq-mono">{{ "%.3f"|format(m.f1) }}</td></tr>{% endfor %}</tbody></table></div><hr><div class="metric-strip"><span>Cross-validation · 5 fold</span><b>{{ "%.4f"|format(metrics.cv.f1_macro_mean) }} ± {{ "%.4f"|format(metrics.cv.f1_macro_std) }}</b></div></div></div>
+</div>
+<div class="row g-3 mt-0">
+  <div class="col-lg-8"><div class="card-mod h-100"><h5><i data-lucide="file-code-2"></i> Classification report</h5><pre class="seq-mono p-3 rounded mb-0" style="font-size:11px">{{ metrics.classification_report }}</pre></div></div>
+  <div class="col-lg-4"><div class="card-mod h-100"><h5><i data-lucide="split"></i> Desain evaluasi</h5><div class="metric-strip"><span>Data train</span><b>{{ metrics.split.n_train }}</b></div><div class="metric-strip"><span>Data test</span><b>{{ metrics.split.n_test }}</b></div><div class="metric-strip"><span>Strategi split</span><b>{{ metrics.split.strategy }}</b></div><p class="text-muted small mt-3 mb-0">Cross-validation dihitung pada data training; set uji digunakan untuk metrik held-out.</p></div></div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}{% if metrics %}<script src="{{ url_for('static', filename='js/evaluation.js') }}"></script>{% endif %}{% endblock %}

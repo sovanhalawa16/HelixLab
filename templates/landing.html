@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071827">
+  <title>HelixLab · Splice Junction Studio</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/landing.css') }}" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="landing-page">
+<header class="landing-header">
+  <a class="landing-brand" href="#home" aria-label="HelixLab beranda">
+    <span class="brand-icon"><i data-lucide="dna"></i></span>
+    <span><b>HELIX<span>LAB</span></b><small>GENOMIC RESEARCH STUDIO</small></span>
+  </a>
+  <nav class="landing-nav" aria-label="Navigasi landing page">
+    <a href="#overview">Dashboard</a>
+    <a href="#dataset">Dataset</a>
+    <a href="#preprocessing">Preprocessing</a>
+    <a href="#split">Train-test split</a>
+    <a href="#experiments">Eksperimen RF</a>
+    <a href="#cross-validation">Cross-validation</a>
+    <a href="#evaluation">Evaluasi model</a>
+    <a href="#ambiguous">Nukleotida ambigu</a>
+    <a href="#prediction">Prediksi</a>
+    <a href="#history">Riwayat</a>
+    <a href="#report">Reports & Export</a>
+    <a href="#documentation">Dokumentasi</a>
+  </nav>
+  <a class="header-cta" href="#prediction"><i data-lucide="scan-line"></i> Coba prediksi</a>
+</header>
+
+<main>
+  <section class="landing-hero" id="home">
+    <div class="hero-orb hero-orb-one"></div>
+    <div class="hero-orb hero-orb-two"></div>
+    <div class="hero-copy">
+      <div class="hero-kicker"><span class="live-dot"></span> MOLECULAR BIOLOGY · UCI DATASET #69</div>
+      <h1>Temukan sinyal<br>di dalam <em>sekuens.</em></h1>
+      <p>Studio bioinformatika untuk mengeksplorasi splice junction, melatih Random Forest, dan membaca hasil prediksi DNA dalam satu alur.</p>
+      <div class="hero-actions">
+        <a class="btn btn-brand" href="#upload"><i data-lucide="flask-conical"></i> Mulai eksplorasi</a>
+        <a class="hero-text-link" href="#overview">Jelajahi platform <i data-lucide="arrow-down"></i></a>
+      </div>
+      <div class="hero-footnote"><span><i data-lucide="shield-check"></i> Komputasi lokal</span><span><i data-lucide="binary"></i> 60 nt sequence window</span></div>
+    </div>
+    <div class="helix-stage" aria-label="Ilustrasi animasi heliks DNA 3D">
+      <div class="helix-glow"></div>
+      <div class="helix-orbit orbit-a"></div>
+      <div class="helix-orbit orbit-b"></div>
+      <svg class="helix-art" viewBox="0 0 360 500" role="img" aria-hidden="true">
+        <defs>
+          <linearGradient id="strandA" x1="0" x2="1"><stop stop-color="#55e4c2"/><stop offset="1" stop-color="#55a7ff"/></linearGradient>
+          <linearGradient id="strandB" x1="1" x2="0"><stop stop-color="#bd8cff"/><stop offset="1" stop-color="#55a7ff"/></linearGradient>
+          <linearGradient id="rung" x1="0" x2="1"><stop stop-color="#56e3c1" stop-opacity=".85"/><stop offset=".5" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#b48cff" stop-opacity=".85"/></linearGradient>
+          <filter id="helixGlow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <g class="helix-rungs" stroke="url(#rung)" stroke-width="2">
+          <path d="M92 36L258 36M63 68L273 68M43 100L281 100M39 132L275 132M52 164L257 164M79 196L227 196M112 228L194 228M148 260L165 260M184 292L136 292M218 324L109 324M244 356L96 356M258 388L94 388M253 420L104 420M232 452L123 452"/>
+        </g>
+        <path class="helix-strand strand-one" d="M92 36 C290 94 300 142 154 196 S28 298 218 356 S278 420 232 452" fill="none" stroke="url(#strandA)" stroke-width="8" stroke-linecap="round" filter="url(#helixGlow)"/>
+        <path class="helix-strand strand-two" d="M258 36 C60 94 50 142 196 196 S322 298 132 356 S72 420 123 452" fill="none" stroke="url(#strandB)" stroke-width="8" stroke-linecap="round" filter="url(#helixGlow)"/>
+        <g fill="#eafffb">
+          <circle cx="92" cy="36" r="5"/><circle cx="258" cy="36" r="5"/><circle cx="154" cy="196" r="5"/><circle cx="196" cy="196" r="5"/>
+          <circle cx="218" cy="356" r="5"/><circle cx="132" cy="356" r="5"/><circle cx="232" cy="452" r="5"/><circle cx="123" cy="452" r="5"/>
+        </g>
+      </svg>
+      <div class="helix-label label-top"><b>A · T</b><span>BASE PAIR</span></div>
+      <div class="helix-label label-bottom"><b>C · G</b><span>GENETIC CODE</span></div>
+      <div class="helix-caption"><span class="live-dot"></span> SEQUENCE VISUALIZATION <b>3D / 60 NT</b></div>
+    </div>
+    <a class="scroll-cue" href="#overview"><span></span> SCROLL TO EXPLORE</a>
+  </section>
+
+  <section class="content-section overview-section" id="overview">
+    <div class="section-heading">
+      <div><span class="section-eyebrow">01 / WORKSPACE OVERVIEW</span><h2>Semua yang penting,<br><em>dalam satu alur.</em></h2></div>
+      <p>Dari data mentah hingga laporan eksperimen — semua fitur riset tersedia di halaman ini.</p>
+    </div>
+    <div class="row g-3">
+      <div class="col-6 col-xl-3"><div class="stat-card"><div><div class="stat-label">Total sampel</div><div class="stat-value">{{ stats.n_samples if stats else 0 }}</div><div class="stat-note">baris sekuens tervalidasi</div></div><div class="stat-icon"><i data-lucide="database"></i></div></div></div>
+      <div class="col-6 col-xl-3"><div class="stat-card"><div><div class="stat-label">Panjang fitur</div><div class="stat-value">60<small class="ms-1 fs-6">nt</small></div><div class="stat-note">window nukleotida per sekuens</div></div><div class="stat-icon"><i data-lucide="binary"></i></div></div></div>
+      <div class="col-6 col-xl-3"><div class="stat-card"><div><div class="stat-label">Kelas biologis</div><div class="stat-value">{{ stats.n_classes if stats else 3 }}</div><div class="stat-note">label splice junction</div></div><div class="stat-icon"><i data-lucide="tags"></i></div></div></div>
+      <div class="col-6 col-xl-3"><div class="stat-card"><div><div class="stat-label">Prediksi tersimpan</div><div class="stat-value">{{ db_stats.total }}</div><div class="stat-note">hasil inferensi lokal</div></div><div class="stat-icon"><i data-lucide="scan-line"></i></div></div></div>
+    </div>
+    <div class="split-overview card-mod mt-3">
+      <div class="split-overview-heading">
+        <div><span class="section-eyebrow">DATASET PARTITION</span><h3>Split penelitian tersimpan</h3></div>
+        <span class="split-model">RANDOM STATE {{ split_summary.random_state if split_summary else 42 }} · 80:20</span>
+      </div>
+      {% if split_summary %}
+      <div class="split-counts">
+        <div><span class="split-dot train-dot"></span><span>Data training</span><b>{{ "{:,}".format(split_summary.n_train).replace(",", ".") }}</b><small>sampel untuk melatih model</small></div>
+        <div><span class="split-dot test-dot"></span><span>Data testing</span><b>{{ "{:,}".format(split_summary.n_test).replace(",", ".") }}</b><small>sampel untuk menguji model</small></div>
+        <div class="split-total"><span>Total dataset</span><b>{{ "{:,}".format(split_summary.n_total).replace(",", ".") }}</b><small>Stratified 80:20 · index dan ID disimpan</small></div>
+      </div>
+      <a class="small d-inline-flex align-items-center gap-1 mt-3" href="#split">Lihat detail dan distribusi kelas <i data-lucide="arrow-down"></i></a>
+      {% else %}
+      <p class="text-muted small mb-0">{% if split_error %}Split tidak dapat dibuat: {{ split_error }}{% else %}Partisi penelitian akan dibuat dan disimpan setelah dataset tersedia.{% endif %}</p>
+      {% endif %}
+    </div>
+    <div class="feature-grid mt-4">
+      <a href="#upload" class="feature-card"><span class="feature-icon"><i data-lucide="cloud-upload"></i></span><b>Impor dataset</b><small>Validasi file dan distribusi kelas</small><i class="feature-arrow" data-lucide="arrow-up-right"></i></a>
+      <a href="#dataset" class="feature-card"><span class="feature-icon"><i data-lucide="microscope"></i></span><b>Sequence explorer</b><small>Cari motif dan filter label</small><i class="feature-arrow" data-lucide="arrow-up-right"></i></a>
+      <a href="#training" class="feature-card"><span class="feature-icon"><i data-lucide="cpu"></i></span><b>Latih model</b><small>Konfigurasi dan bandingkan eksperimen</small><i class="feature-arrow" data-lucide="arrow-up-right"></i></a>
+      <a href="#prediction" class="feature-card"><span class="feature-icon"><i data-lucide="scan-line"></i></span><b>DNA scanner</b><small>Prediksi kelas dan confidence</small><i class="feature-arrow" data-lucide="arrow-up-right"></i></a>
+    </div>
+    <div class="pipeline-list">
+      <div class="pipeline-step"><span class="pipeline-index">01 / INPUT</span><b>Dataset sekuens</b><small>{{ stats.n_samples if stats else 0 }} sampel terdeteksi</small></div>
+      <div class="pipeline-step"><span class="pipeline-index">02 / PREP</span><b>One-hot encoding</b><small>60 posisi nukleotida</small></div>
+      <div class="pipeline-step"><span class="pipeline-index">03 / MODEL</span><b>Random Forest</b><small>{% if metrics %}Model telah dilatih{% else %}Menunggu training{% endif %}</small></div>
+      <div class="pipeline-step"><span class="pipeline-index">04 / OUTPUT</span><b>Interpretasi hasil</b><small>Kelas EI · IE · N</small></div>
+    </div>
+  </section>
+
+  <section class="content-section" id="upload">
+    <div class="section-heading">
+      <div><span class="section-eyebrow">02 / DATA INGESTION</span><h2>Mulai dari data<br><em>yang terkurasi.</em></h2></div>
+      <p>Unggah dataset splice-junction, cek integritas label, lalu lanjutkan ke eksplorasi dan pelatihan.</p>
+    </div>
+    <div class="row g-3">
+      <div class="col-lg-7">
+        <div class="card-mod">
+          <h5><i data-lucide="file-up"></i> Sumber data</h5>
+          <p class="text-muted small">Format didukung: <code>.data</code>, <code>.csv</code>, <code>.txt</code> · Struktur: <code>class, id, sequence</code> · Maksimum 10 MB.</p>
+          <form id="uploadForm" enctype="multipart/form-data">
+            <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="Pilih atau seret file dataset">
+              <i data-lucide="cloud-upload"></i><p class="mb-1 mt-3"><b>Tarik file dataset ke area ini</b></p>
+              <p class="text-muted small mb-0">atau klik untuk memilih file</p>
+              <p class="text-muted small mt-2 mb-0" id="fileName">Belum ada file dipilih</p>
+              <input type="file" id="fileInput" name="file" accept=".data,.csv,.txt" hidden>
+            </div>
+            <button type="submit" class="btn btn-brand w-100 mt-3" id="uploadBtn" disabled><i data-lucide="shield-check"></i> Unggah & validasi</button>
+          </form>
+          <div id="uploadResult" class="mt-3" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="card-mod h-100">
+          <h5><i data-lucide="database"></i> Dataset aktif</h5>
+          {% if stats %}
+          {% if meta %}<p class="small text-muted"><span class="status-dot me-2"></span><b>{{ meta.original_filename }}</b><br><span class="ms-4">{{ meta.uploaded_at }}</span></p>{% endif %}
+          <div class="metric-strip"><span>Total sampel</span><b>{{ stats.n_samples }}</b></div>
+          <div class="metric-strip"><span>Fitur sekuens</span><b>60 nt</b></div>
+          <div class="metric-strip"><span>Distribusi kelas EI / IE / N</span><b>{{ stats.class_distribution }}</b></div>
+          <div class="metric-strip"><span>Nukleotida unik</span><b class="seq-mono">{{ stats.unique_nucleotides|join(', ') }}</b></div>
+          <div class="metric-strip"><span>Sampel sekuens ambigu</span><b>{{ stats.n_ambiguous_samples }}</b></div>
+          <div class="metric-strip"><span>Nilai kosong / panjang tidak valid</span><b>{{ stats.n_missing_values }} / {{ stats.n_invalid_length }}</b></div>
+          <div class="chart-wrap mt-3"><canvas id="nucleotideChart" height="180" aria-label="Distribusi karakter nukleotida"></canvas></div>
+          <div id="nucleotideChartData" data-labels='{{ stats.nucleotide_distribution.keys()|list|tojson }}' data-values='{{ stats.nucleotide_distribution.values()|list|tojson }}'></div>
+          <a href="/api/dataset/download" class="btn btn-outline-secondary w-100 mt-3"><i data-lucide="download"></i> Unduh dataset CSV</a>
+          {% else %}
+          <div class="empty-state py-4"><span class="empty-icon"><i data-lucide="database"></i></span><h2>Belum ada dataset</h2><p>Dataset yang berhasil diimpor akan diringkas di sini.</p></div>
+          {% endif %}
+          <a href="https://archive.ics.uci.edu/dataset/69/molecular-biology-splice-junction-gene-sequences" target="_blank" rel="noopener noreferrer" class="reference-link">Sumber referensi UCI #69 <i data-lucide="external-link"></i></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section section-soft" id="dataset">
+    <div class="section-heading">
+      <div><span class="section-eyebrow">02 / DATASET EXPLORER</span><h2>Jelajahi setiap<br><em>urutan basa.</em></h2></div>
+      <p>Cari motif nukleotida, saring berdasarkan kelas, dan unduh dataset untuk analisis lanjutan.</p>
+    </div>
+    {% if stats %}
+    <div class="row g-3 mb-3">
+      <div class="col-lg-5"><div class="card-mod h-100"><h5><i data-lucide="chart-pie"></i> Distribusi kelas</h5><div id="classChartData" data-labels='{{ stats.class_distribution.keys()|list|tojson }}' data-values='{{ stats.class_distribution.values()|list|tojson }}'></div><div class="chart-wrap"><canvas id="classChart" height="180" aria-label="Distribusi kelas EI, IE, N"></canvas></div></div></div>
+      <div class="col-lg-7"><div class="card-mod h-100"><h5><i data-lucide="chart-no-axes-column-increasing"></i> Diagnostik dataset</h5><div class="metric-strip"><span>Dataset</span><b>Molecular Biology · Splice-junction Gene Sequences</b></div><div class="metric-strip"><span>Jumlah sampel / fitur</span><b>{{ stats.n_samples }} / {{ encoding.total_features }} encoded features</b></div><div class="metric-strip"><span>Panjang sekuens</span><b>{{ stats.sequence_length }} nt</b></div><div class="metric-strip"><span>Duplikasi sekuens / sampel</span><b>{{ stats.n_duplicated_sequences }} / {{ stats.n_duplicated_samples }}</b></div><div class="metric-strip"><span>Karakter di luar alfabet yang dikenal</span><b>{{ stats.n_unsupported_symbols }}</b></div><div class="metric-strip"><span>Status dataset aktif</span><b>{% if has_dataset %}Tersedia · fingerprint {{ split_summary.dataset_fingerprint[:12] if split_summary else 'belum dibuat' }}{% else %}Belum tersedia{% endif %}</b></div></div></div>
+    </div>
+    {% endif %}
+    <div class="card-mod">
+      {% if stats %}
+      <div class="row g-2 align-items-center mb-3">
+        <div class="col-md-5 col-lg-4"><label class="visually-hidden" for="datasetSearch">Cari motif DNA</label><input id="datasetSearch" class="form-control" placeholder="Cari motif DNA (mis. ATGC)..."></div>
+        <div class="col-md-3 col-lg-2"><label class="visually-hidden" for="datasetClass">Filter kelas</label><select id="datasetClass" class="form-select"><option value="">Semua kelas</option>{% for c in class_labels %}<option value="{{ c }}">{{ c }}</option>{% endfor %}</select></div>
+        <div class="col-md-3 col-lg-2"><label class="visually-hidden" for="datasetSplit">Filter split data</label><select id="datasetSplit" class="form-select" {% if not split_summary %}disabled title="Jalankan training untuk membuat split data"{% endif %}><option value="">Semua split</option><option value="train">Data training</option><option value="test">Data testing</option><option value="unassigned">Tidak termasuk split</option></select></div>
+        <div class="col-md-1 col-lg-2 d-flex"><span class="dataset-count" id="datasetCount"></span></div>
+        <div class="col-md-12 col-lg-2 d-flex justify-content-lg-end"><a href="/api/dataset/download" class="btn btn-outline-secondary flex-shrink-0"><i data-lucide="download"></i> CSV</a></div>
+      </div>
+      <script type="application/json" id="datasetData">{{ dataset_rows|tojson }}</script>
+      <div class="table-responsive">
+        <table class="table table-mod align-middle mb-0">
+          <thead><tr><th style="width:80px">ID</th><th>Sequence (60 nt)</th><th style="width:90px">Kelas</th><th style="width:110px">Partisi</th><th style="width:100px">Ambigu</th></tr></thead>
+          <tbody id="datasetBody"></tbody>
+        </table>
+      </div>
+      <div class="dataset-pagination"><span id="datasetPageInfo" class="text-muted small"></span><div class="d-flex gap-2"><button class="btn btn-sm btn-outline-secondary" id="datasetPrev" type="button">Sebelumnya</button><button class="btn btn-sm btn-outline-secondary" id="datasetNext" type="button">Berikutnya</button></div></div>
+      {% else %}
+      <div class="empty-state py-4"><span class="empty-icon"><i data-lucide="database-zap"></i></span><h2>Dataset belum tersedia</h2><p>Unggah dataset pada bagian Data Ingestion untuk mulai eksplorasi.</p><a href="#upload" class="btn btn-brand">Unggah dataset</a></div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="content-section" id="preprocessing">
+    <div class="section-heading">
+      <div><span class="section-eyebrow">03 / DATA PREPROCESSING</span><h2>Setiap posisi<br><em>menjadi sinyal.</em></h2></div>
+      <p>Sekuens diubah menjadi representasi numerik per nukleotida. Identifier tidak dipakai sebagai fitur prediktif.</p>
+    </div>
+    <div class="row g-3">
+      <div class="col-lg-6"><div class="card-mod h-100">
+        <h5><i data-lucide="binary"></i> Spesifikasi encoding</h5>
+        <div class="metric-strip"><span>Panjang sekuens</span><b>{{ encoding.seq_length }} nt</b></div>
+        <div class="metric-strip"><span>Alfabet kategori</span><b class="seq-mono">{{ encoding.alphabet|join(' · ') }}</b></div>
+        <div class="metric-strip"><span>Fitur tiap posisi</span><b>{{ encoding.features_per_pos }}</b></div>
+        <div class="metric-strip"><span>Total fitur one-hot</span><b>{{ encoding.total_features }}</b></div>
+        <div class="sequence-ruler mt-3">01 ─── 10 ─── 20 ─── 30 ─── 40 ─── 50 ─── 60</div>
+      </div></div>
+      <div class="col-lg-6"><div class="card-mod h-100">
+        <h5><i data-lucide="workflow"></i> Alur transformasi</h5>
+        <div class="pipeline-list mt-0">
+          <div class="pipeline-step"><span class="pipeline-index">01 / PARSE</span><b>Baca dataset</b><small><code>class, id, sequence</code></small></div>
+          <div class="pipeline-step"><span class="pipeline-index">02 / CLEAN</span><b>Normalisasi</b><small>Uppercase dan hapus whitespace</small></div>
+          <div class="pipeline-step"><span class="pipeline-index">03 / ENCODE</span><b>One-hot per posisi</b><small>{{ encoding.seq_length }} × {{ encoding.features_per_pos }} = {{ encoding.total_features }} fitur</small></div>
+          <div class="pipeline-step"><span class="pipeline-index">04 / SPLIT</span><b>Stratified groups</b><small>5-fold · grup berdasarkan sekuens</small></div>
+        </div>
+        <p class="text-muted small mt-3 mb-0">Pipeline sklearn menjaga konsistensi representasi antara training dan prediksi.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="content-section section-soft" id="split">
+    <div class="section-heading">
+      <div><span class="section-eyebrow">04 / TRAIN-TEST SPLIT</span><h2>Satu split,<br><em>semua eksperimen.</em></h2></div>
+      <p>Stratified sampling 80:20, random state 42. Indeks, ID sampel, dan label disimpan agar seluruh konfigurasi memakai partisi identik.</p>
+    </div>
+    {% if split_summary %}
+    <div class="split-overview card-mod">
+      <div class="split-overview-heading"><div><span class="section-eyebrow">PERSISTED PARTITION</span><h3>{{ split_summary.strategy }}</h3></div><span class="split-model">RANDOM STATE {{ split_summary.random_state }} · {{ "%.0f"|format(split_summary.test_size*100) }}% TEST</span></div>
+      <div class="split-counts">
+        <div><span class="split-dot train-dot"></span><span>Training</span><b>{{ "{:,}".format(split_summary.n_train).replace(",", ".") }}</b><small>sampel untuk fit dan cross-validation</small></div>
+        <div><span class="split-dot test-dot"></span><span>Testing</span><b>{{ "{:,}".format(split_summary.n_test).replace(",", ".") }}</b><small>digunakan satu kali untuk evaluasi final</small></div>
+        <div class="split-total"><span>Total sampel</span><b>{{ "{:,}".format(split_summary.n_total).replace(",", ".") }}</b><small>Fingerprint {{ split_summary.dataset_fingerprint[:12] }}</small></div>
+      </div>
+      <div class="split-bar" role="img" aria-label="Training {{ split_summary.n_train }} sampel, testing {{ split_summary.n_test }} sampel"><span class="split-bar-train" style="width: {{ (split_summary.n_train/split_summary.n_total*100)|round(2) }}%"></span><span class="split-bar-test" style="width: {{ (split_summary.n_test/split_summary.n_total*100)|round(2) }}%"></span></div>
+      <div class="split-class-grid">
+        <div><b>Kelas</b><b>Train</b><b>Test</b></div>
+        {% for cls in class_labels %}<div><span class="badge-class badge-{{ cls }}">{{ cls }}</span><span>{{ split_summary.train_class_distribution.get(cls, 0) }}</span><span>{{ split_summary.test_class_distribution.get(cls, 0) }}</span></div>{% endfor %}
+      </div>
+      <div id="splitChartData" data-labels='{{ class_labels|tojson }}' data-train='{{ split_summary.train_class_distribution.values()|list|tojson }}' data-test='{{ split_summary.test_class_distribution.values()|list|tojson }}'></div>
+      <div class="chart-wrap mt-3"><canvas id="splitChart" height="180" aria-label="Distribusi kelas train dan test"></canvas></div>
+      <a class="btn btn-outline-secondary mt-3" href="/api/research/split" target="_blank" rel="noopener">Lihat detail indeks, ID & label <i data-lucide="arrow-up-right"></i></a>
+    </div>
+    {% else %}
+    <div class="alert-info-mod">{% if split_error %}Split tidak valid: {{ split_error }}{% else %}Dataset belum tersedia. Unggah file valid untuk membuat split penelitian yang tersimpan.{% endif %}</div>
+    {% endif %}
+  </section>
+
+  <section class="content-section section-soft" id="training">
+    <div class="section-heading">
+      <div><span class="section-eyebrow">05 / MODEL DEVELOPMENT</span><h2>Latih model dengan<br><em>jejak terukur.</em></h2></div>
+      <p>Jalankan benchmark tujuh konfigurasi. Pemenang dipilih dari Macro F1 5-fold CV, lalu dilatih ulang dan diuji sekali.</p>
+    </div>
+    <div class="row g-3">
+      <div class="col-lg-7"><div class="card-mod">
+        {% if not has_dataset %}<div class="alert-info-mod mb-3">Dataset belum tersedia. Unggah dataset terlebih dahulu pada bagian <a href="#upload">Data Ingestion</a>.</div>{% endif %}
+        <h5><i data-lucide="sliders-horizontal"></i> Benchmark Random Forest terstandar</h5>
+        <p class="text-muted small">Tujuh konfigurasi yang ditetapkan akan dinilai dengan split, pipeline, dan 5-fold cross-validation yang sama. Hyperparameter tidak diubah satu per satu agar hasil tetap sebanding.</p>
+        <hr>
+        <div class="row g-2 mb-3">
+          <div class="col-sm-6"><label class="form-label small fw-semibold" for="researchRandomState">Random state</label><input id="researchRandomState" class="form-control" type="number" value="42" step="1"></div>
+          <div class="col-sm-6"><label class="form-label small fw-semibold" for="researchTestSize">Proporsi test</label><select id="researchTestSize" class="form-select"><option value="0.2" selected>20% test / 80% train</option><option value="0.25">25% test / 75% train</option><option value="0.3">30% test / 70% train</option></select></div>
+        </div>
+        <button type="button" class="btn btn-brand w-100" id="researchRunBtn" {% if not has_dataset %}disabled{% endif %}><i data-lucide="flask-conical"></i> Jalankan 7 eksperimen + seleksi model terbaik</button>
+        <div id="researchRunStatus" class="mt-3" aria-live="polite"></div>
+      </div></div>
+      <div class="col-lg-5"><div class="card-mod h-100">
+        <h5><i data-lucide="shield-check"></i> Rancangan eksperimen</h5>
+        <div class="metric-strip"><span>Pembagian data</span><b>80 : 20</b></div>
+        <div class="metric-strip"><span>Validasi silang</span><b>5-fold</b></div>
+        <div class="metric-strip"><span>Strategi CV</span><b>Stratified K-Fold · 5 fold</b></div>
+        <div class="metric-strip"><span>Random state default</span><b>42</b></div>
+        {% if config %}<hr><div class="metric-strip"><span>Training terakhir</span><b>{{ config.training_time_s }} s</b></div><pre class="seq-mono p-3 rounded mb-0 mt-2 small">{{ config.rf_params|tojson(indent=2) }}</pre>{% endif %}
+      </div></div>
+    </div>
+  </section>
+
+  <section class="content-section" id="experiments">
+    <div class="section-heading">
+      <div><span class="section-eyebrow">06 / RANDOM FOREST EXPERIMENTS</span><h2>Bandingkan<br><em>tujuh konfigurasi.</em></h2></div>
+      <p>Konfigurasi dan hasil terukur disimpan per batch. Model terbaik ditentukan oleh Macro F1 CV, bukan skor test.</p>
+    </div>
+    <span id="cross-validation" class="anchor-target" aria-hidden="true"></span>
+    {% if latest_research_run %}
+    <div class="card-mod mb-3">
+      <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap"><div><span class="section-eyebrow">BENCHMARK TERAKHIR · {{ latest_research_run.created_at }}</span><h5 class="mt-2 mb-0">Terbaik: {{ latest_research_run.results.best_configuration.name }} · Macro F1 {{ "%.4f"|format(latest_research_run.results.best_configuration.f1_macro_mean) }} ± {{ "%.4f"|format(latest_research_run.results.best_configuration.f1_macro_std) }}</h5></div><a class="btn btn-outline-secondary" href="/api/research/export/comparison.csv"><i data-lucide="download"></i> Ekspor perbandingan CSV</a></div>
+      <div class="table-responsive mt-3"><table class="table table-mod align-middle"><thead><tr><th>Konfigurasi</th><th>Accuracy CV</th><th>Macro F1 CV</th><th>Std dev</th><th>F1 per fold</th><th>Runtime CV</th></tr></thead><tbody>
+      {% for candidate in latest_research_run.results.candidate_results %}<tr class="{% if candidate.name == latest_research_run.results.best_configuration.name %}table-active-row{% endif %}"><td><b>{{ candidate.name }}</b>{% if candidate.name == latest_research_run.results.best_configuration.name %} <span class="badge bg-success">Terbaik</span>{% endif %}</td><td>{{ "%.4f"|format(candidate.accuracy_mean) }}</td><td>{{ "%.4f"|format(candidate.f1_macro_mean) }}</td><td>{{ "%.4f"|format(candidate.f1_macro_std) }}</td><td class="seq-mono small">{{ candidate.f1_macro_by_fold|map('round', 4)|join(' · ') }}</td><td>{{ "%.2f"|format(candidate.cv_runtime_s) }} s</td></tr>{% endfor %}
+      </tbody></table></div>
+      <div class="row g-3"><div class="col-lg-8"><div class="chart-wrap"><canvas id="benchmarkChart" height="210" aria-label="Perbandingan cross-validation tujuh konfigurasi"></canvas></div></div><div class="col-lg-4"><div class="chart-wrap"><canvas id="runtimeChart" height="210" aria-label="Perbandingan runtime cross-validation"></canvas></div></div></div>
+      <div id="benchmarkData" data-candidates='{{ latest_research_run.results.candidate_results|tojson }}'></div>
+    </div>
+    {% else %}
+    <div class="alert-info-mod mb-3">Belum ada hasil benchmark tujuh konfigurasi. Jalankan eksperimen di bagian <a href="#training">Model Development</a>; tabel tidak memakai angka contoh.</div>
+    {% endif %}
+    {% if experiments %}
+    <div class="card-mod"><div class="table-responsive"><table class="table table-mod align-middle mb-0">
+      <thead><tr><th>#</th><th>Nama</th><th>Parameter</th><th>Accuracy</th><th>Macro F1</th><th>CV F1</th><th>Waktu</th><th>Status</th><th>Aksi</th></tr></thead>
+      <tbody>
+      {% for e in experiments %}
+      <tr data-id="{{ e.id }}" class="{% if e.is_active %}table-active-row{% endif %}">
+        <td><b>{{ e.id }}</b></td><td><span class="exp-name" data-id="{{ e.id }}">{{ e.name }}</span><button class="btn btn-link btn-sm p-0 ms-1 rename-btn" data-id="{{ e.id }}" title="Ubah nama"><i data-lucide="pencil"></i></button></td>
+        <td><small class="seq-mono">{{ e.params_short }}</small></td>
+        <td>{{ "%.2f"|format(e.metrics.accuracy * 100) }}%</td><td><b>{{ "%.2f"|format(e.metrics.f1_macro * 100) }}%</b></td>
+        <td>{% if e.cv %}{{ "%.2f"|format(e.cv.f1_macro_mean * 100) }}% <small class="text-muted">± {{ "%.2f"|format(e.cv.f1_macro_std * 100) }}</small>{% else %}—{% endif %}</td>
+        <td>{{ e.training_time }}s</td><td>{% if e.is_active %}<span class="badge bg-success">Aktif</span>{% else %}—{% endif %}</td>
+        <td class="text-nowrap">{% if not e.is_active %}<button class="btn btn-sm btn-outline-primary activate-btn" data-id="{{ e.id }}">Aktifkan</button>{% endif %}<button class="btn btn-sm btn-outline-danger delete-btn" data-id="{{ e.id }}" title="Hapus"><i data-lucide="trash-2"></i></button></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table></div></div>
+    {% else %}
+    <div class="card-mod empty-state"><span class="empty-icon"><i data-lucide="layers"></i></span><h2>Belum ada eksperimen</h2><p>Latih model untuk membuat run pertama dan membandingkan metriknya di sini.</p><a href="#training" class="btn btn-brand">Ke konfigurasi training</a></div>
+    {% endif %}
+  </section>
+
+  <section class="content-section section-soft" id="evaluation">
+    <div class="section-heading">
+      <div><span class="section-eyebrow">07 / MODEL EVALUATION</span><h2>Ukur kualitas,<br><em>baca kesalahan.</em></h2></div>
+      <p>Evaluasi final hanya menggunakan test set setelah konfigurasi terbaik dipilih melalui cross-validation training.</p>
+    </div>
+    {% if evaluation_metrics %}
+    {% if latest_research_run %}<div class="alert-info-mod mb-3">Evaluasi test set untuk Run #{{ latest_research_run.best_experiment_id }} · konfigurasi {{ latest_research_run.results.best_configuration.name }} · {{ latest_research_run.results.evaluation.n_test }} sampel · evaluasi {{ latest_research_run.results.runtime.final_evaluation_s }} s.</div>{% endif %}
+    <div class="row g-3 mb-3">
+      <div class="col-6 col-xl-3"><div class="stat-card"><div><div class="stat-label">Accuracy</div><div class="stat-value">{{ "%.2f"|format(evaluation_metrics.accuracy*100) }}<small class="fs-6">%</small></div></div><div class="stat-icon"><i data-lucide="target"></i></div></div></div>
+      <div class="col-6 col-xl-3"><div class="stat-card"><div><div class="stat-label">Precision · macro</div><div class="stat-value">{{ "%.2f"|format(evaluation_metrics.precision_macro*100) }}<small class="fs-6">%</small></div></div><div class="stat-icon"><i data-lucide="crosshair"></i></div></div></div>
+      <div class="col-6 col-xl-3"><div class="stat-card"><div><div class="stat-label">Recall · macro</div><div class="stat-value">{{ "%.2f"|format(evaluation_metrics.recall_macro*100) }}<small class="fs-6">%</small></div></div><div class="stat-icon"><i data-lucide="scan-search"></i></div></div></div>
+      <div class="col-6 col-xl-3"><div class="stat-card"><div><div class="stat-label">F1 · macro</div><div class="stat-value">{{ "%.2f"|format(evaluation_metrics.f1_macro*100) }}<small class="fs-6">%</small></div></div><div class="stat-icon"><i data-lucide="chart-no-axes-combined"></i></div></div></div>
+    </div>
+    <div class="row g-3 mb-3"><div class="col-12"><div class="card-mod"><h5><i data-lucide="scale"></i> Metrik berbobot</h5><div class="weighted-metrics"><span>Precision weighted <b>{{ "%.4f"|format(evaluation_metrics.precision_weighted|default(0)) }}</b></span><span>Recall weighted <b>{{ "%.4f"|format(evaluation_metrics.recall_weighted|default(0)) }}</b></span><span>F1 weighted <b>{{ "%.4f"|format(evaluation_metrics.f1_weighted|default(0)) }}</b></span></div></div></div></div>
+    <div class="row g-3">
+      <div class="col-lg-6"><div class="card-mod h-100"><h5><i data-lucide="grid-2x2"></i> Confusion matrix · heatmap</h5><div class="table-responsive"><table class="table table-bordered text-center confusion-heatmap"><thead><tr><th>Aktual ↓ / Prediksi →</th>{% for cls in evaluation_metrics.labels %}<th>{{ cls }}</th>{% endfor %}</tr></thead><tbody>{% for row_index in range(evaluation_metrics.labels|length) %}<tr><th>{{ evaluation_metrics.labels[row_index] }}</th>{% for cell in confusion_heatmap[row_index] %}<td style="background: {{ cell.background }}">{{ cell.value }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div><div id="cmChartData" data-cm='{{ evaluation_metrics.confusion_matrix|tojson }}' data-labels='{{ evaluation_metrics.labels|tojson }}'></div><div class="chart-wrap"><canvas id="cmChart" height="180" aria-label="Confusion matrix tiga kelas"></canvas></div></div></div>
+      <div class="col-lg-6"><div class="card-mod h-100"><h5><i data-lucide="chart-column"></i> Performa per kelas</h5><div class="table-responsive"><table class="table table-mod"><thead><tr><th>Kelas</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead><tbody>{% for cls, m in evaluation_metrics.per_class.items() %}<tr><td><span class="badge-class badge-{{ cls }}">{{ cls }}</span></td><td>{{ "%.3f"|format(m.precision) }}</td><td>{{ "%.3f"|format(m.recall) }}</td><td>{{ "%.3f"|format(m.f1) }}</td></tr>{% endfor %}</tbody></table></div><h5 class="mt-4"><i data-lucide="file-code-2"></i> Classification report</h5><pre class="seq-mono p-3 rounded small mb-0">{{ evaluation_metrics.classification_report }}</pre></div></div>
+    </div>
+    {% if latest_research_run %}
+    <div class="card-mod mt-3"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2"><h5><i data-lucide="list-checks"></i> Seluruh prediksi test set ({{ latest_research_run.results.test_predictions|length }})</h5><a class="btn btn-outline-secondary" href="/api/research/export/test-predictions.csv"><i data-lucide="download"></i> Ekspor prediksi CSV</a></div>
+      <script type="application/json" id="testPredictionsData">{{ latest_research_run.results.test_predictions|tojson }}</script>
+      <div class="table-responsive"><table class="table table-mod"><thead><tr><th>ID</th><th>Label aktual</th><th>Prediksi</th><th>Status</th><th>Confidence</th><th>P(EI) / P(IE) / P(N)</th></tr></thead><tbody id="testPredictionsBody"></tbody></table></div>
+      <div class="dataset-pagination"><span id="testPredictionsPageInfo" class="text-muted small"></span><div class="d-flex gap-2"><button class="btn btn-sm btn-outline-secondary" id="testPredictionsPrev" type="button">Sebelumnya</button><button class="btn btn-sm btn-outline-secondary" id="testPredictionsNext" type="button">Berikutnya</button></div></div>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="alert-info-mod">Belum ada evaluasi test set dari eksperimen penelitian. Jalankan benchmark tujuh konfigurasi pada bagian <a href="#training">training</a>.</div>
+    {% endif %}
+  </section>
+
+  <section class="content-section" id="ambiguous">
+    <div class="section-heading">
+      <div><span class="section-eyebrow">08 / AMBIGUOUS NUCLEOTIDE ANALYSIS</span><h2>Simbol ambigu,<br><em>bukan label kelas.</em></h2></div>
+      <p>D, N, R, dan S ditandai di dalam sekuens. Simbol N sebagai nukleotida tidak disamakan dengan kelas N (Neither).</p>
+    </div>
+    {% if stats %}
+    <div class="row g-3 mb-3">
+      <div class="col-6 col-xl-3"><div class="stat-card"><div><div class="stat-label">Sampel ambigu</div><div class="stat-value">{{ stats.n_ambiguous_samples }}</div><div class="stat-note">dari {{ stats.n_samples }} sekuens</div></div><div class="stat-icon"><i data-lucide="scan-search"></i></div></div></div>
+      {% for symbol, count in stats.ambiguous_symbol_counts.items() %}<div class="col-6 col-xl-2"><div class="stat-card"><div><div class="stat-label">Simbol {{ symbol }}</div><div class="stat-value">{{ count }}</div><div class="stat-note">kemunculan karakter</div></div><div class="stat-icon"><i data-lucide="circle-help"></i></div></div></div>{% endfor %}
+    </div>
+    {% endif %}
+    {% if latest_research_run %}
+    {% set ambiguous_result = latest_research_run.results.ambiguous_analysis %}
+    <div class="alert-info-mod mb-3"><b>Evaluasi subset test:</b> {{ ambiguous_result.n_ambiguous_test_samples }} sampel ambigu · {{ ambiguous_result.n_correct }} benar · {{ ambiguous_result.n_incorrect }} salah · accuracy {% if ambiguous_result.accuracy is not none %}{{ "%.4f"|format(ambiguous_result.accuracy) }}{% else %}belum tersedia{% endif %}.{% if ambiguous_result.generalization_warning %}<br><b>Peringatan:</b> subset kurang dari 30 sampel; angka hanya eksploratif dan belum cukup untuk generalisasi.{% endif %}</div>
+    {% if ambiguous_result.classification_report %}<pre class="seq-mono p-3 rounded small">{{ ambiguous_result.classification_report }}</pre>{% endif %}
+    {% if ambiguous_result.metrics %}
+    <div class="card-mod mb-3"><h5><i data-lucide="grid-2x2"></i> Confusion matrix · sampel ambigu test</h5><div class="table-responsive"><table class="table table-bordered text-center confusion-heatmap"><thead><tr><th>Aktual ↓ / Prediksi →</th>{% for cls in ambiguous_result.metrics.labels %}<th>{{ cls }}</th>{% endfor %}</tr></thead><tbody>{% for row_index in range(ambiguous_result.metrics.labels|length) %}<tr><th>{{ ambiguous_result.metrics.labels[row_index] }}</th>{% for value in ambiguous_result.metrics.confusion_matrix[row_index] %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></div>
+    {% endif %}
+    <a class="btn btn-outline-secondary mb-3" href="/api/research/export/ambiguous.csv"><i data-lucide="download"></i> Ekspor sampel ambigu test CSV</a>
+    {% endif %}
+    {% if ambiguous_rows %}
+    <div class="card-mod"><h5><i data-lucide="list"></i> Sampel ambigu · {{ ambiguous_rows|length }}</h5><script type="application/json" id="ambiguousSamplesData">{{ ambiguous_rows|tojson }}</script><div class="table-responsive"><table class="table table-mod"><thead><tr><th>ID</th><th>Kelas aktual</th><th>Split</th><th>Posisi dan simbol</th><th>Sekuens asli</th></tr></thead><tbody id="ambiguousSamplesBody"></tbody></table></div><div class="dataset-pagination"><span id="ambiguousSamplesPageInfo" class="text-muted small"></span><div class="d-flex gap-2"><button class="btn btn-sm btn-outline-secondary" id="ambiguousSamplesPrev" type="button">Sebelumnya</button><button class="btn btn-sm btn-outline-secondary" id="ambiguousSamplesNext" type="button">Berikutnya</button></div></div></div>
+    {% else %}<div class="alert-info-mod">Dataset belum tersedia untuk analisis sekuens ambigu.</div>{% endif %}
+  </section>
+
+  <section class="content-section" id="prediction">
+    <div class="section-heading">
+      <div><span class="section-eyebrow">09 / PREDICTION · OPTIONAL</span><h2>Apa yang ditandai<br><em>sekuens ini?</em></h2></div>
+      <p>Prediksi kelas splice junction dan probabilitasnya menggunakan model yang sudah dilatih.</p>
+    </div>
+    <div class="row g-3">
+      <div class="col-lg-7"><div class="card-mod">
+        <div class="d-flex justify-content-between align-items-start gap-3"><div><h5><i data-lucide="scan-line"></i> Input sekuens</h5><p class="small text-muted">Tempel nukleotida A, C, G, T, dan simbol ambigu bila ada.</p></div><span class="badge-class badge-EI">DNA · 60 NT</span></div>
+        <div class="alert-info-mod mb-3">Prediksi manual hanya demonstrasi penggunaan model dan bukan pengganti evaluasi seluruh test set penelitian.</div>
+        {% if experiments %}<div class="mb-3"><label class="form-label small fw-semibold" for="experimentSelect">Model yang digunakan</label><select id="experimentSelect" class="form-select seq-mono" style="font-size:12px">{% for e in experiments %}<option value="{{ e.id }}" {% if active_experiment and e.id == active_experiment.id %}selected{% endif %}>Run #{{ e.id }} — {{ e.name }} · Acc {{ "%.1f"|format(e.metrics.accuracy * 100) }}%</option>{% endfor %}</select></div>{% else %}<div class="alert-info-mod mb-3">Belum ada model terlatih. Mulai dari bagian <a href="#training">training</a>.</div>{% endif %}
+        <label class="visually-hidden" for="seqInput">Sekuens DNA</label><textarea id="seqInput" class="form-control seq-mono" rows="5" placeholder="Tempel tepat 60 nukleotida...">CCAGCTGCATCACAGGAGGCCAGCGAGCAGGTCTGTTCCAAGGGCCTTCGAGCCAGTCTG</textarea>
+        <div class="d-flex justify-content-between mt-2"><small class="text-muted">Input harus tepat 60 nukleotida; karakter yang tak dikenal diabaikan encoder.</small><small class="seq-mono"><span id="seqLen">0</span> nt</small></div>
+        <div id="dnaScanArea" class="dna-scan-area" style="display:none"><div class="scan-header"><i data-lucide="scan-line"></i><span>Memindai sekuens DNA...</span></div><div class="dna-strip" id="dnaStrip"></div><div class="scan-line"></div></div>
+        <button class="btn btn-brand w-100 mt-3" id="predictBtn" {% if not experiments %}disabled{% endif %}><i data-lucide="scan-search"></i> Klasifikasikan sekuens</button>
+        <div id="predictResult" class="mt-3" aria-live="polite"></div>
+      </div></div>
+      <div class="col-lg-5"><div class="card-mod mb-3"><h5><i data-lucide="book-open"></i> Label biologis</h5><div class="metric-strip"><span><span class="badge-class badge-EI">EI</span></span><b>Exon → Intron</b></div><div class="metric-strip"><span><span class="badge-class badge-IE">IE</span></span><b>Intron → Exon</b></div><div class="metric-strip"><span><span class="badge-class badge-N">N</span></span><b>Bukan situs splice</b></div></div><div class="card-mod"><h5><i data-lucide="scan"></i> Motif sekuens</h5><p class="text-muted small mb-2">Pada hasil prediksi, pola <span class="motif-acceptor">AG</span> dan <span class="motif-donor">GT</span> ditandai untuk membantu inspeksi.</p><div class="metric-strip"><span>Window inferensi</span><b>60 nukleotida</b></div><div class="metric-strip"><span>Kelas keluaran</span><b>EI · IE · N</b></div></div></div>
+    </div>
+  </section>
+
+  <section class="content-section section-soft" id="history">
+    <div class="section-heading">
+      <div><span class="section-eyebrow">10 / EXPERIMENT HISTORY</span><h2>Jejak setiap<br><em>hasil inferensi.</em></h2></div>
+      <p>Riwayat prediksi lokal, tersimpan dengan timestamp WIB dan probabilitas tiap kelas.</p>
+    </div>
+    {% if research_runs %}
+    <div class="card-mod mb-3"><h5><i data-lucide="flask-conical"></i> Riwayat benchmark penelitian</h5><div class="table-responsive"><table class="table table-mod"><thead><tr><th>Run</th><th>Tanggal</th><th>Dataset fingerprint</th><th>Split</th><th>Konfigurasi terbaik</th><th>Macro F1 CV</th><th>Status</th></tr></thead><tbody>
+      {% for run in research_runs %}<tr><td>#{{ run.id }}</td><td>{{ run.created_at }}</td><td class="seq-mono">{{ run.results.dataset.fingerprint[:12] }}</td><td>{{ run.results.split.n_train }} / {{ run.results.split.n_test }}</td><td>{{ run.results.best_configuration.name }}</td><td>{{ "%.4f"|format(run.results.best_configuration.f1_macro_mean) }} ± {{ "%.4f"|format(run.results.best_configuration.f1_macro_std) }}</td><td>{{ run.status }}</td></tr>{% endfor %}
+    </tbody></table></div></div>
+    {% endif %}
+    <div class="history-actions">
+      <span class="text-muted small"><i data-lucide="clock"></i> Waktu dalam WIB (UTC+7) · Maksimal 200 baris terbaru</span>
+      <span class="d-flex gap-2">{% if rows %}<a href="/api/history/download" class="btn btn-outline-secondary"><i data-lucide="download"></i> Unduh CSV</a><button class="btn btn-outline-danger" id="deleteAllBtn"><i data-lucide="trash-2"></i> Hapus semua</button>{% endif %}</span>
+    </div>
+    {% if db_stats.total > 0 %}<div class="row g-3 mb-3"><div class="col-6 col-lg-3"><div class="stat-card"><div><div class="stat-label">Total prediksi</div><div class="stat-value">{{ db_stats.total }}</div></div><div class="stat-icon"><i data-lucide="history"></i></div></div></div>{% for cls in class_labels %}<div class="col-6 col-lg-3"><div class="stat-card"><div><div class="stat-label">{{ cls }}</div><div class="stat-value">{{ db_stats.by_class.get(cls, 0) }}</div></div><div class="stat-icon"><i data-lucide="tag"></i></div></div></div>{% endfor %}</div>{% endif %}
+    <div class="card-mod">
+      {% if rows %}<div class="table-responsive"><table class="table table-mod"><thead><tr><th>Waktu</th><th>Window (60 nt)</th><th>Hasil</th><th>Confidence</th><th>Aksi</th></tr></thead><tbody>
+      {% for r in rows %}<tr data-id="{{ r.id }}"><td class="small">{{ r.timestamp }}</td><td class="seq-mono">{{ r.window }}</td><td><span class="badge-class badge-{{ r.prediction }}">{{ r.prediction }}</span></td><td>{{ "%.2f"|format(r.confidence*100) }}%</td><td><button class="btn btn-sm btn-outline-danger delete-one-btn" data-id="{{ r.id }}" title="Hapus baris"><i data-lucide="trash"></i></button></td></tr>{% endfor %}
+      </tbody></table></div>{% else %}<div class="empty-state py-4"><span class="empty-icon"><i data-lucide="history"></i></span><h2>Belum ada prediksi</h2><p>Hasil klasifikasi akan tersimpan di sini.</p><a href="#prediction" class="btn btn-brand">Coba DNA scanner</a></div>{% endif %}
+    </div>
+    <div id="deleteModal" class="modal-overlay" style="display:none"><div class="modal-box"><div class="modal-icon"><i data-lucide="alert-triangle"></i></div><h5 class="mt-2 mb-1">Hapus semua riwayat?</h5><p class="text-muted small mb-3">Tindakan ini menghapus riwayat prediksi secara permanen dan tidak dapat dibatalkan.</p><label for="confirmInput" class="small text-muted mb-2">Ketik <code>HAPUS</code> untuk konfirmasi:</label><input type="text" id="confirmInput" class="form-control text-center" placeholder="Ketik HAPUS" autocomplete="off"><div class="d-flex gap-2 mt-3"><button class="btn btn-outline-secondary flex-fill" id="cancelDeleteBtn">Batal</button><button class="btn btn-danger flex-fill" id="confirmDeleteBtn" disabled>Hapus permanen</button></div></div></div>
+  </section>
+
+  <section class="content-section" id="report">
+    <div class="section-heading">
+      <div><span class="section-eyebrow">11 / REPORTS & EXPORT</span><h2>Ekspor data<br><em>hasil eksperimen.</em></h2></div>
+      <p>Ekspor menggunakan hasil benchmark yang tersimpan. Ringkasan HTML dapat dicetak atau disimpan sebagai PDF melalui dialog browser.</p>
+    </div>
+    <div class="row g-3 mb-3">
+      <div class="col-md-6 col-xl-3"><a class="feature-card export-card {% if not latest_research_run %}disabled{% endif %}" href="{% if latest_research_run %}/api/research/export/test-predictions.csv{% else %}#{% endif %}"><span class="feature-icon"><i data-lucide="table"></i></span><b>Prediksi test set · CSV</b><small>Aktual, prediksi, confidence, probabilitas</small></a></div>
+      <div class="col-md-6 col-xl-3"><a class="feature-card export-card {% if not latest_research_run %}disabled{% endif %}" href="{% if latest_research_run %}/api/research/export/comparison.csv{% else %}#{% endif %}"><span class="feature-icon"><i data-lucide="chart-no-axes-column-increasing"></i></span><b>Perbandingan eksperimen · CSV</b><small>Macro F1 CV, standar deviasi, runtime</small></a></div>
+      <div class="col-md-6 col-xl-3"><a class="feature-card export-card {% if not latest_research_run %}disabled{% endif %}" href="{% if latest_research_run %}/api/research/export/ambiguous.csv{% else %}#{% endif %}"><span class="feature-icon"><i data-lucide="scan-search"></i></span><b>Sampel ambigu test · CSV</b><small>ID, label, posisi dan hasil prediksi</small></a></div>
+      <div class="col-md-6 col-xl-3"><a class="feature-card export-card {% if not latest_research_run %}disabled{% endif %}" href="{% if latest_research_run %}/api/research/export/results.json{% else %}#{% endif %}"><span class="feature-icon"><i data-lucide="braces"></i></span><b>Metadata lengkap · JSON</b><small>Split, konfigurasi, CV dan evaluasi test</small></a></div>
+    </div>
+    {% if latest_research_run %}
+    <div class="report-actions d-print-none"><button type="button" id="printReportBtn" class="btn btn-outline-secondary"><i data-lucide="printer"></i> Print / PDF</button><a href="/api/report/download" class="btn btn-outline-secondary"><i data-lucide="download"></i> Unduh ringkasan hasil · HTML</a></div>
+    {% endif %}
+    <article class="card-mod report-card">
+      <div class="report-heading"><span class="report-mark"><i data-lucide="dna"></i></span><div><span class="section-eyebrow">HELIXLAB · RESEARCH REPORT</span><h3>Klasifikasi Tipe Situs Splice Junction</h3></div></div>
+      <p class="text-muted">Sekuens DNA primata · Random Forest · UCI Machine Learning Repository #69</p>
+      {% if latest_research_run %}
+      {% set research = latest_research_run.results %}
+      <h5>Dataset & split</h5><p>Total sampel: <b>{{ research.dataset.summary.n_samples }}</b> · Fitur: <b>{{ research.dataset.summary.n_attributes }}</b> posisi · Panjang: <b>{{ research.dataset.summary.sequence_length }} nt</b> · Kelas: <b>{{ research.dataset.summary.n_classes }}</b></p><p>Split: <b>{{ research.split.n_train }} train / {{ research.split.n_test }} test</b> · random state {{ research.split.random_state }} · fingerprint <code>{{ research.dataset.fingerprint[:12] }}</code></p>
+      <h5>Model terbaik · {{ research.best_configuration.name }}</h5><pre class="seq-mono p-3 rounded">{{ research.best_configuration.params|tojson(indent=2) }}</pre><p>Macro F1 CV: <b>{{ "%.4f"|format(research.best_configuration.f1_macro_mean) }} ± {{ "%.4f"|format(research.best_configuration.f1_macro_std) }}</b></p>
+      <h5>Evaluasi test set</h5><div class="table-responsive"><table class="table table-mod"><tbody><tr><td>Accuracy</td><td>{{ "%.4f"|format(research.evaluation.accuracy) }}</td></tr><tr><td>Precision (macro)</td><td>{{ "%.4f"|format(research.evaluation.precision_macro) }}</td></tr><tr><td>Recall (macro)</td><td>{{ "%.4f"|format(research.evaluation.recall_macro) }}</td></tr><tr><td>F1-score (macro)</td><td>{{ "%.4f"|format(research.evaluation.f1_macro) }}</td></tr></tbody></table></div><pre class="seq-mono p-3 rounded">{{ research.evaluation.classification_report }}</pre>
+      {% else %}<div class="alert-info-mod">Belum ada hasil benchmark penelitian tersimpan. Jalankan eksperimen setelah dataset tersedia untuk menampilkan angka aktual.</div>{% endif %}
+    </article>
+  </section>
+
+  <section class="content-section section-soft" id="documentation">
+    <div class="section-heading">
+      <div><span class="section-eyebrow">12 / DOCUMENTATION</span><h2>Definisi eksperimen<br><em>dan label.</em></h2></div>
+      <p>Informasi metode penting untuk menafsirkan hasil eksperimen dan memahami batas penggunaan sistem.</p>
+    </div>
+    <div class="row g-3">
+      <div class="col-lg-6"><div class="card-mod h-100"><h5><i data-lucide="book-open"></i> Label kelas</h5><div class="metric-strip"><span>EI</span><b>Exon–Intron splice junction</b></div><div class="metric-strip"><span>IE</span><b>Intron–Exon splice junction</b></div><div class="metric-strip"><span>N</span><b>Neither / bukan kelas junction</b></div><p class="text-muted small mt-3 mb-0">Label kelas N berbeda dari karakter nukleotida ambigu N di dalam sekuens. D = A/G/T, N = A/C/G/T, R = A/G, dan S = C/G.</p></div></div>
+      <div class="col-lg-6"><div class="card-mod h-100"><h5><i data-lucide="flask-conical"></i> Metode pipeline</h5><div class="metric-strip"><span>Encoder</span><b>OneHotEncoder · handle_unknown=ignore</b></div><div class="metric-strip"><span>Model seleksi</span><b>Macro F1 rata-rata 5-fold CV</b></div><div class="metric-strip"><span>Cross-validation</span><b>Training set saja · StratifiedKFold</b></div><div class="metric-strip"><span>Final test</span><b>Model terpilih · satu evaluasi test set</b></div><a class="reference-link" href="https://archive.ics.uci.edu/dataset/69/molecular+biology+splice+junction+gene+sequences" target="_blank" rel="noopener noreferrer">UCI Molecular Biology Splice Junction <i data-lucide="external-link"></i></a></div></div>
+    </div>
+  </section>
+</main>
+<footer class="landing-footer"><a class="landing-brand" href="#home"><span class="brand-icon"><i data-lucide="dna"></i></span><span><b>HELIX<span>LAB</span></b><small>GENOMIC RESEARCH STUDIO</small></span></a><span>UCI #69 <i></i> RANDOM FOREST <i></i> WIB</span><a href="#home">Kembali ke atas ↑</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+<script src="{{ url_for('static', filename='js/training.js') }}"></script>
+<script src="{{ url_for('static', filename='js/experiments.js') }}"></script>
+<script src="{{ url_for('static', filename='js/prediction.js') }}"></script>
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+<script src="{{ url_for('static', filename='js/report.js') }}"></script>
+{% if stats %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endif %}
+{% if metrics %}<script src="{{ url_for('static', filename='js/evaluation.js') }}"></script>{% endif %}
+<script src="{{ url_for('static', filename='js/landing.js') }}"></script>
+</body>
+</html>

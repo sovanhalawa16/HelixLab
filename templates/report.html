@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Research Dossier{% endblock %}
+{% block header %}Research Dossier{% endblock %}
+{% block subheader %}Dataset · configuration · metrics · classification evidence{% endblock %}
+
+{% block content %}
+<div class="d-flex gap-2 mb-3 d-print-none">
+  <button type="button" id="printReportBtn" class="btn btn-outline-secondary">
+    <i data-lucide="printer" style="width:14px;height:14px;vertical-align:middle"></i>
+    Print / PDF
+  </button>
+  <a href="/api/report/download" class="btn btn-brand">
+    <i data-lucide="download" style="width:14px;height:14px;vertical-align:middle"></i>
+    Unduh Laporan (HTML)
+  </a>
+</div>
+
+<div class="card-mod mb-3">
+  <h5><i data-lucide="file-text"></i> Judul Penelitian</h5>
+  <p class="mb-0"><b>Klasifikasi Tipe Situs Splice Junction pada Sekuens DNA Primata Menggunakan Algoritma Random Forest</b></p>
+</div>
+
+{% if stats %}
+<div class="card-mod mb-3">
+  <h5><i data-lucide="database"></i> Dataset</h5>
+  <p class="mb-1">Sumber: UCI ML Repository #69 (Molecular Biology — Splice-junction Gene Sequences)</p>
+  <p class="mb-1">Total sampel: <b>{{ stats.n_samples }}</b> · Fitur: <b>60 nt</b> · Kelas: <b>{{ stats.n_classes }}</b></p>
+  <p class="mb-0">Distribusi:
+    {% for c, n in stats.class_distribution.items() %}
+      <span class="badge-class badge-{{ c }}">{{ c }}: {{ n }}</span>
+    {% endfor %}
+  </p>
+</div>
+{% endif %}
+
+{% if config %}
+<div class="card-mod mb-3">
+  <h5><i data-lucide="cpu"></i> Konfigurasi Model</h5>
+  <pre class="seq-mono bg-light p-3 rounded" style="font-size:12px">{{ config.rf_params | tojson(indent=2) }}</pre>
+  <p class="small text-muted mb-0">Waktu training: <b>{{ config.training_time_s }} detik</b></p>
+</div>
+{% endif %}
+
+{% if metrics %}
+<div class="card-mod mb-3">
+  <h5><i data-lucide="bar-chart-3"></i> Hasil Evaluasi</h5>
+  <table class="table table-mod">
+    <tr><td>Accuracy</td><td>{{ "%.4f"|format(metrics.accuracy) }}</td></tr>
+    <tr><td>Precision (macro)</td><td>{{ "%.4f"|format(metrics.precision_macro) }}</td></tr>
+    <tr><td>Recall (macro)</td><td>{{ "%.4f"|format(metrics.recall_macro) }}</td></tr>
+    <tr><td>F1-Score (macro)</td><td>{{ "%.4f"|format(metrics.f1_macro) }}</td></tr>
+    <tr><td>CV 5-Fold Macro F1</td><td>{{ "%.4f"|format(metrics.cv.f1_macro_mean) }} ± {{ "%.4f"|format(metrics.cv.f1_macro_std) }}</td></tr>
+  </table>
+  <pre class="seq-mono bg-light p-3 rounded" style="font-size:12px">{{ metrics.classification_report }}</pre>
+</div>
+{% else %}
+<div class="alert-info-mod">Model belum dilatih — laporan evaluasi belum tersedia.</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/report.js') }}"></script>
+{% endblock %}

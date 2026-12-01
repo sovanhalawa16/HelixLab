@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}DNA Scanner{% endblock %}
+{% block header %}DNA Scanner{% endblock %}
+{% block subheader %}Real-time 60 nt sequence inference and motif inspection{% endblock %}
+
+{% block content %}
+<section class="research-hero">
+  <div class="hero-copy">
+    <div class="hero-kicker">INFERENCE · SEQUENCE CLASSIFICATION</div>
+    <h2 class="hero-title">Apa yang ditandai sekuens ini?</h2>
+    <p class="hero-description">Masukkan sekuens DNA untuk mendapatkan kelas prediksi dan probabilitas dari model yang telah dilatih. Pilih run model yang ingin dipakai.</p>
+  </div>
+  <div class="hero-sequence">
+    <div class="sequence-head"><span>MODEL OUTPUT</span><span>3 CLASSES</span></div>
+    <div class="sequence-row">
+      <span class="badge-class badge-EI">EI</span>
+      <span class="badge-class badge-IE">IE</span>
+      <span class="badge-class badge-N">N</span>
+    </div>
+    {% if active_experiment %}
+    <div class="sequence-head mt-3 mb-0">
+      <span>AKTIF</span>
+      <span>RUN #{{ active_experiment.id }}</span>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card-mod">
+      <div class="d-flex justify-content-between align-items-start gap-3">
+        <div>
+          <h5><i data-lucide="scan-line"></i> Input sekuens</h5>
+          <p class="small text-muted">Tempel nukleotida A, C, G, T, dan simbol ambigu bila ada.</p>
+        </div>
+        <span class="badge-class badge-EI">DNA · FASTA TEXT</span>
+      </div>
+
+      {% if experiments %}
+      <div class="mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <label class="form-label small fw-semibold mb-0" for="experimentSelect">
+            <i data-lucide="layers" style="width:12px;height:12px;vertical-align:middle"></i>
+            Model yang digunakan
+          </label>
+          <span class="small text-muted">{{ experiments|length }} run tersedia</span>
+        </div>
+        <select id="experimentSelect" class="form-select seq-mono" style="font-size:12px">
+          {% for e in experiments %}
+          <option value="{{ e.id }}" {% if active_experiment and e.id == active_experiment.id %}selected{% endif %}>
+            Run #{{ e.id }} — {{ e.name }} · Acc {{ "%.1f"|format(e.metrics.accuracy * 100) }}%
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      {% else %}
+      <div class="alert-info-mod mb-3">
+        Belum ada model terlatih. <a href="/training">Training dulu</a>.
+      </div>
+      {% endif %}
+
+      <label class="visually-hidden" for="seqInput">Sekuens DNA</label>
+      <textarea id="seqInput" class="form-control seq-mono" rows="6" placeholder="Tempel sekuens DNA (minimum 60 nukleotida)...">CCAGCTGCATCACAGGAGGCCAGCGAGCAGGTCTGTTCCAAGGGCCTTCGAGCCAGTCTG</textarea>
+      <div class="d-flex justify-content-between align-items-center mt-2">
+        <small class="text-muted">Contoh sekuens dimuat sebagai titik awal; silakan ganti.</small>
+        <small class="seq-mono"><span id="seqLen">0</span> nt</small>
+      </div>
+      <div id="dnaScanArea" class="dna-scan-area" style="display:none">
+        <div class="scan-header">
+          <i data-lucide="scan-line" style="width:16px;height:16px"></i>
+          <span>Memindai sekuens DNA...</span>
+        </div>
+        <div class="dna-strip" id="dnaStrip"></div>
+        <div class="scan-line"></div>
+      </div>
+      <button class="btn btn-brand w-100 mt-3" id="predictBtn">
+        <i data-lucide="scan-search"></i> Klasifikasikan sekuens
+      </button>
+      <div id="predictResult" class="mt-3" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card-mod mb-3">
+      <h5><i data-lucide="book-open"></i> Label biologis</h5>
+      <div class="metric-strip"><span><span class="badge-class badge-EI">EI</span></span><b>Exon → Intron</b></div>
+      <div class="metric-strip"><span><span class="badge-class badge-IE">IE</span></span><b>Intron → Exon</b></div>
+      <div class="metric-strip"><span><span class="badge-class badge-N">N</span></span><b>Bukan situs splice</b></div>
+    </div>
+    <div class="card-mod">
+      <h5><i data-lucide="scan"></i> Window inferensi</h5>
+      <p class="text-muted small mb-0">Model menggunakan window sepanjang 60 nukleotida. Jika input lebih panjang, window 60 nt di bagian tengah dipakai agar sesuai dengan proses training.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/prediction.js') }}"></script>
+{% endblock %}
