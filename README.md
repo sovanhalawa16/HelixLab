@@ -1,7 +1,6 @@
 # GeneCancer Analytics v1
 
-Klasifikasi kanker berbasis ekspresi gen RNA-seq menggunakan Random Forest,
-SVM, dan KNN.
+Klasifikasi kanker berbasis ekspresi gen RNA-seq menggunakan Random Forest
 
 ## Instalasi
 
